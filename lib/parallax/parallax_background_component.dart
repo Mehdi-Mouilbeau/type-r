@@ -184,6 +184,26 @@ class ParallaxBackgroundComponent extends PositionComponent
     crystals.clear();
     warpLines.clear();
     bhParticles.clear();
+    bubbles.clear();
+    seaCreatures.clear();
+    seaweeds.clear();
+    corals.clear();
+
+    rainDrops.clear();
+    lightnings.clear();
+    stormClouds.clear();
+    debris.clear();
+    tornado = null;
+
+    buildings.clear();
+    cars.clear();
+    streetLights.clear();
+
+    ufos.clear();
+    alienPlants.clear();
+    floatingRocks.clear();
+    energyOrbs.clear();
+    alienPortal = null;
   }
 
   @override

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rtype/game/level_manager.dart';
 
 import '../game/rtype_game.dart';
 
@@ -55,8 +56,7 @@ class VictoryOverlay extends StatelessWidget {
       titleColor: const Color(0xFF00FF88),
       score: game.score,
       playerName: game.playerName,
-      primaryButtonLabel:
-          onNextLevel != null ? 'NIVEAU SUIVANT' : 'REJOUER',
+      primaryButtonLabel: onNextLevel != null ? 'NIVEAU SUIVANT' : 'REJOUER',
       onPrimaryPressed: onNextLevel ?? onRestart,
       onReturnToLobby: onReturnToLobby,
     );
@@ -66,7 +66,7 @@ class VictoryOverlay extends StatelessWidget {
 /// =======================================================
 /// PAUSE
 /// =======================================================
-class PauseOverlay extends StatelessWidget {
+class PauseOverlay extends StatefulWidget {
   final RTypeGame game;
   final VoidCallback onReturnToLobby;
 
@@ -77,7 +77,27 @@ class PauseOverlay extends StatelessWidget {
   });
 
   @override
+  State<PauseOverlay> createState() => _PauseOverlayState();
+}
+
+class _PauseOverlayState extends State<PauseOverlay> {
+  late int _selectedLevelIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedLevelIndex = widget.game.currentLevelIndex;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final game = widget.game;
+
+    final levels = List.generate(
+      LevelManager.totalLevels,
+      (i) => LevelManager.getLevel(i),
+    );
+
     return _BaseOverlay(
       title: 'PAUSE',
       titleColor: const Color(0xFF00FFFF),
@@ -88,8 +108,46 @@ class PauseOverlay extends StatelessWidget {
         game.overlays.remove('Pause');
         game.resumeEngine();
       },
-      onReturnToLobby: onReturnToLobby,
+      onReturnToLobby: widget.onReturnToLobby,
       showScore: false,
+
+      // ✅ Dropdown de choix de niveau
+      extraWidget: Column(
+        children: [
+          const SizedBox(height: 16),
+          const Text(
+            'Choisir un niveau (test)',
+            style: TextStyle(color: Colors.white70, fontSize: 14),
+          ),
+          const SizedBox(height: 8),
+
+          DropdownButton<int>(
+            value: _selectedLevelIndex, // ✅ on utilise le state
+            dropdownColor: const Color(0xFF1A1A2E),
+            items: List.generate(LevelManager.totalLevels, (i) {
+              final cfg = levels[i];
+              return DropdownMenuItem<int>(
+                value: i, // ✅ ici c’est l’index, pas cfg.index
+                child: Text(
+                  '${i + 1}. ${cfg.name}',
+                  style: const TextStyle(color: Colors.white),
+                ),
+              );
+            }),
+            onChanged: (i) async {
+              if (i == null) return;
+              setState(() => _selectedLevelIndex = i);
+
+              // ✅ change de niveau
+              await game.loadLevel(i);
+
+              // ✅ ferme la pause (optionnel)
+              game.overlays.remove('Pause');
+              game.resumeEngine();
+            },
+          ),
+        ],
+      ),
     );
   }
 }
@@ -106,6 +164,7 @@ class _BaseOverlay extends StatelessWidget {
   final VoidCallback onPrimaryPressed;
   final VoidCallback onReturnToLobby;
   final bool showScore;
+  final Widget? extraWidget;
 
   const _BaseOverlay({
     required this.title,
@@ -116,6 +175,7 @@ class _BaseOverlay extends StatelessWidget {
     required this.onPrimaryPressed,
     required this.onReturnToLobby,
     this.showScore = true,
+    this.extraWidget,
   });
 
   @override
@@ -161,6 +221,7 @@ class _BaseOverlay extends StatelessWidget {
                   ),
                 ),
               ],
+              if (extraWidget != null) extraWidget!,
               const SizedBox(height: 32),
               Row(
                 mainAxisSize: MainAxisSize.min,

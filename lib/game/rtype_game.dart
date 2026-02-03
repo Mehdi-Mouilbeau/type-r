@@ -68,8 +68,8 @@ class RTypeGame extends FlameGame
   @override
   Future<void> onLoad() async {
     await super.onLoad();
-    pauseEngine();
-    overlays.add('Cutscene');
+    // pauseEngine();
+    // overlays.add('Cutscene');
     AudioManager.playStageMusic(currentLevelIndex);
 
     // Background selon le niveau
@@ -154,6 +154,66 @@ class RTypeGame extends FlameGame
       ),
     );
     add(pauseHintText!);
+  }
+
+  Future<void> loadLevel(int index) async {
+    // Sécurité index
+    if (index < 0 || index >= LevelManager.totalLevels) return;
+
+    // Stop
+    pauseEngine();
+    overlays.remove('Pause');
+    overlays.remove('Victory');
+    overlays.remove('GameOver');
+    overlays.remove('FinalVictory');
+
+    // Met à jour config
+    currentLevelIndex = index;
+    levelConfig = LevelManager.getLevel(currentLevelIndex);
+
+    // Reset état level/waves/boss
+    currentWave = 0;
+    waveTimer = 0;
+    waveInProgress = false;
+    enemiesInWave = 0;
+    enemiesDefeated = 0;
+    bossSpawned = false;
+    bossDefeated = false;
+
+    isGameOver = false;
+    isVictory = false;
+    isFinalVictory = false;
+
+    // IMPORTANT : ne pas supprimer player + UI
+    // On supprime uniquement ce qui dépend du niveau (enemies, boss, powerups, background…)
+    children.whereType<Enemy>().forEach(remove);
+    children.whereType<Boss>().forEach(remove);
+    children.whereType<PowerUp>().forEach(remove);
+    children.whereType<ParallaxBackgroundComponent>().forEach(remove);
+
+    // (Optionnel) si tu as d’autres composants “niveau”
+    // children.whereType<SomeLevelComponent>().forEach(remove);
+
+    // Background du nouveau niveau
+    add(
+      ParallaxBackgroundComponent(levelType: levelConfig.type)..priority = -100,
+    );
+
+    // Réafficher/mettre à jour le nom du niveau
+    levelNameText?.text = levelConfig.name;
+
+    // Repositionne UI + player (car souvent après reload, positions pas recalculées)
+    // Force une mise à jour de layout
+    onGameResize(size);
+
+    // Replace player au bon endroit si besoin
+    player.position = Vector2(80, size.y / 2);
+
+    // Musique
+    AudioManager.playStageMusic(currentLevelIndex);
+
+    // Relance
+    resumeEngine();
   }
 
   // ======================================================
@@ -304,6 +364,67 @@ class RTypeGame extends FlameGame
     }
   }
 
+  Future<void> jumpToLevel(int index) async {
+    if (index < 0 || index >= LevelManager.totalLevels) return;
+
+    // Stop états
+    isGameOver = false;
+    isVictory = false;
+    isFinalVictory = false;
+
+    // Reset wave/boss
+    currentWave = 0;
+    waveTimer = 0;
+    waveInProgress = false;
+    enemiesInWave = 0;
+    enemiesDefeated = 0;
+    bossSpawned = false;
+    bossDefeated = false;
+
+    // Reset score/vies (à toi de choisir)
+    score = 0;
+    lives = 5;
+
+    // Mettre à jour le niveau
+    currentLevelIndex = index;
+    levelConfig = LevelManager.getLevel(currentLevelIndex);
+
+    // Musique
+    AudioManager.playStageMusic(currentLevelIndex);
+
+    // Enlever overlays éventuels
+    overlays.remove('GameOver');
+    overlays.remove('Victory');
+    overlays.remove('FinalVictory');
+    overlays.remove('Credits');
+
+    // Nettoyage: virer ennemis/boss/powerups/background (on garde le player + UI)
+    final toRemove = <Component>[];
+    for (final c in children) {
+      if (c is Enemy ||
+          c is Boss ||
+          c is PowerUp ||
+          c is ParallaxBackgroundComponent) {
+        toRemove.add(c);
+      }
+    }
+    for (final c in toRemove) {
+      c.removeFromParent();
+    }
+
+    // Re-créer le background du niveau
+    add(ParallaxBackgroundComponent(levelType: levelConfig.type));
+
+    // Reset player position/état si tu veux
+    player.position = Vector2(80, size.y / 2);
+
+    // Mettre à jour les textes UI
+    levelNameText?.text = levelConfig.name;
+    waveText?.text = 'Vague: 1/${levelConfig.totalWaves}';
+    scoreText?.text = 'Score: $score';
+    livesText?.text = 'Vies: $lives';
+  }
+
   // ======================================================
   // INPUT
   // ======================================================
@@ -316,9 +437,7 @@ class RTypeGame extends FlameGame
 
   @override
   void onTapUp(TapUpEvent event) {
-    if (event.canvasPosition.x > size.x * 0.8 &&
-        !isGameOver &&
-        !isVictory) {
+    if (event.canvasPosition.x > size.x * 0.8 && !isGameOver && !isVictory) {
       pauseEngine();
       overlays.add('Pause');
     }
