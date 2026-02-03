@@ -7,7 +7,7 @@ class AudioManager {
   static double musicVolume = 0.5;
   static double sfxVolume = 0.7;
 
-  static String? _currentMusic; 
+  static String? _currentMusic;
 
   // =====================================================
   // PRELOAD
@@ -24,6 +24,14 @@ class AudioManager {
       'stage8.mp3',
       'stage9.mp3',
       'stage10.mp3',
+      'stage11.mp3',
+      'stage12.mp3',
+      'stage13.mp3',
+      'stage14.mp3',
+      'stage15.mp3',
+      'stage16.mp3',
+      'stage17.mp3',
+      'stage18.mp3',
     ]);
   }
 
@@ -41,10 +49,7 @@ class AudioManager {
     _currentMusic = musicFile;
 
     await FlameAudio.bgm.stop();
-    await FlameAudio.bgm.play(
-      musicFile,
-      volume: musicVolume,
-    );
+    await FlameAudio.bgm.play(musicFile, volume: musicVolume);
   }
 
   static String _musicForLevel(int levelIndex) {
@@ -69,6 +74,22 @@ class AudioManager {
         return 'stage9.mp3';
       case 9:
         return 'stage10.mp3';
+      case 10:
+        return 'stage11.mp3';
+      case 11:
+        return 'stage12.mp3';
+      case 12:
+        return 'stage13.mp3';
+      case 13:
+        return 'stage14.mp3';
+      case 14:
+        return 'stage15.mp3';
+      case 15:
+        return 'stage16.mp3';
+      case 16:
+        return 'stage17.mp3';
+      case 17:
+        return 'stage18.mp3';
       default:
         return 'stage.mp3';
     }

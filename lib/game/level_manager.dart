@@ -11,6 +11,14 @@ enum LevelType {
   level8_blackHole,
   level9_crystalCave,
   level10_warpSpeed,
+  level11_underwater,
+  level12_storm,
+  level13_city,
+  level14_aliens,
+  level15_horror,
+  level16_forest,
+  level17_medieval,
+  level18_dinosaurs,
 }
 
 class LevelConfig {
@@ -120,7 +128,7 @@ class LevelManager {
       secondaryColor: Color(0xFF87CEEB),
     ),
 
-    // Niveau 8 - Trou noir (imagination)
+    // Niveau 8 - Trou noir 
     LevelConfig(
       type: LevelType.level8_blackHole,
       name: 'HORIZON DES EVENEMENTS',
@@ -132,7 +140,7 @@ class LevelManager {
       secondaryColor: Color(0xFF4B0082),
     ),
 
-    // Niveau 9 - Grotte de cristaux (imagination)
+    // Niveau 9 - Grotte de cristaux 
     LevelConfig(
       type: LevelType.level9_crystalCave,
       name: 'CAVERNE CRISTALLINE',
@@ -144,7 +152,7 @@ class LevelManager {
       secondaryColor: Color(0xFFE0FFFF),
     ),
 
-    // Niveau 10 - Vitesse lumiere (imagination)
+    // Niveau 10 - Vitesse lumiere 
     LevelConfig(
       type: LevelType.level10_warpSpeed,
       name: 'SAUT HYPERESPACE',
@@ -154,6 +162,101 @@ class LevelManager {
       bossHealth: 200,
       primaryColor: Color(0xFFFFFFFF),
       secondaryColor: Color(0xFF00FFFF),
+    ),
+
+    // Niveau 11 - Sous l'eau
+    LevelConfig(
+      type: LevelType.level11_underwater,
+      name: 'ABYSSES OCEANIQUES',
+      totalWaves: 8,
+      enemySpeedMultiplier: 1.6,
+      enemyFireRateMultiplier: 0.7,
+      bossHealth: 120,
+      primaryColor: Color(0xFF00CED1),
+      secondaryColor: Color(0xFF20B2AA),
+    ),
+
+    // Niveau 12 - Tempete
+    LevelConfig(
+      type: LevelType.level12_storm,
+      name: 'TEMPETE DEVASTATRICE',
+      totalWaves: 9,
+      enemySpeedMultiplier: 1.8,
+      enemyFireRateMultiplier: 0.6,
+      bossHealth: 140,
+      primaryColor: Color(0xFF4682B4),
+      secondaryColor: Color(0xFF708090),
+    ),
+
+    // Niveau 13 - Ville
+    LevelConfig(
+      type: LevelType.level13_city,
+      name: 'METROPOLIS',
+      totalWaves: 9,
+      enemySpeedMultiplier: 1.9,
+      enemyFireRateMultiplier: 0.55,
+      bossHealth: 160,
+      primaryColor: Color(0xFFFFD700),
+      secondaryColor: Color(0xFFFF6347),
+    ),
+
+    // Niveau 14 - Aliens
+    LevelConfig(
+      type: LevelType.level14_aliens,
+      name: 'INVASION EXTRATERRESTRE',
+      totalWaves: 10,
+      enemySpeedMultiplier: 2.0,
+      enemyFireRateMultiplier: 0.5,
+      bossHealth: 200,
+      primaryColor: Color(0xFF32CD32),
+      secondaryColor: Color(0xFF9ACD32),
+    ),
+    // Niveau 15 - Horreur
+    LevelConfig(
+      type: LevelType.level15_horror,
+      name: 'MANOIR MAUDIT',
+      totalWaves: 9,
+      enemySpeedMultiplier: 1.7,
+      enemyFireRateMultiplier: 0.65,
+      bossHealth: 140,
+      primaryColor: Color(0xFF8B0000),
+      secondaryColor: Color(0xFF4A0080),
+    ),
+
+    // Niveau 16 - Foret
+    LevelConfig(
+      type: LevelType.level16_forest,
+      name: 'FORET ENCHANTEE',
+      totalWaves: 8,
+      enemySpeedMultiplier: 1.6,
+      enemyFireRateMultiplier: 0.7,
+      bossHealth: 130,
+      primaryColor: Color(0xFF228B22),
+      secondaryColor: Color(0xFF8B4513),
+    ),
+
+    // Niveau 17 - Medieval
+    LevelConfig(
+      type: LevelType.level17_medieval,
+      name: 'ROYAUME DU DRAGON',
+      totalWaves: 10,
+      enemySpeedMultiplier: 1.85,
+      enemyFireRateMultiplier: 0.55,
+      bossHealth: 180,
+      primaryColor: Color(0xFFFFD700),
+      secondaryColor: Color(0xFFB22222),
+    ),
+
+    // Niveau 18 - Dinosaures
+    LevelConfig(
+      type: LevelType.level18_dinosaurs,
+      name: 'ERE JURASSIQUE',
+      totalWaves: 10,
+      enemySpeedMultiplier: 2.0,
+      enemyFireRateMultiplier: 0.5,
+      bossHealth: 200,
+      primaryColor: Color(0xFFFF4500),
+      secondaryColor: Color(0xFF8B4513),
     ),
   ];
 

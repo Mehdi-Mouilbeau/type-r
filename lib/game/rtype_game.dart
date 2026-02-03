@@ -14,7 +14,7 @@ import 'components/power_up.dart';
 import 'level_manager.dart';
 
 class RTypeGame extends FlameGame
-    with PanDetector, TapDetector, HasCollisionDetection {
+    with PanDetector, TapCallbacks, HasCollisionDetection {
   final String playerName;
   final VoidCallback onReturnToLobby;
   final void Function(int nextLevel)? onLevelComplete;
@@ -315,8 +315,8 @@ class RTypeGame extends FlameGame
   }
 
   @override
-  void onTapUp(TapUpInfo info) {
-    if (info.eventPosition.global.x > size.x * 0.8 &&
+  void onTapUp(TapUpEvent event) {
+    if (event.canvasPosition.x > size.x * 0.8 &&
         !isGameOver &&
         !isVictory) {
       pauseEngine();
