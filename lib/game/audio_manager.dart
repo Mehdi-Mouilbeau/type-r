@@ -3,28 +3,105 @@ import 'package:flame_audio/flame_audio.dart';
 class AudioManager {
   static bool isMusicEnabled = true;
   static bool isSfxEnabled = true;
+
   static double musicVolume = 0.5;
   static double sfxVolume = 0.7;
-  
-  // Precharger tous les sons au demarrage
+
+  static String? _currentMusic; 
+
+  // =====================================================
+  // PRELOAD
+  // =====================================================
   static Future<void> preload() async {
     await FlameAudio.audioCache.loadAll([
       'stage.mp3',
-      // 'music_boss.mp3',
-      // 'sfx_shoot.mp3',
-      // 'sfx_explosion.mp3',
-      // 'sfx_powerup.mp3',
-      // 'sfx_hit.mp3',
+      'stage2.mp3',
+      'stage3.mp3',
+      'stage4.mp3',
+      'stage5.mp3',
+      'stage6.mp3',
+      'stage7.mp3',
+      'stage8.mp3',
+      'stage9.mp3',
+      'stage10.mp3',
     ]);
   }
-  
-  // Musique de fond (en boucle)
-  static Future<void> playGameMusic() async {
+
+  // =====================================================
+  // MUSIQUE PAR STAGE
+  // =====================================================
+  static Future<void> playStageMusic(int levelIndex) async {
     if (!isMusicEnabled) return;
+
+    final musicFile = _musicForLevel(levelIndex);
+
+    // ✅ évite de relancer la même musique
+    if (_currentMusic == musicFile) return;
+
+    _currentMusic = musicFile;
+
     await FlameAudio.bgm.stop();
-    await FlameAudio.bgm.play('stage.mp3', volume: musicVolume);
+    await FlameAudio.bgm.play(
+      musicFile,
+      volume: musicVolume,
+    );
   }
-  
+
+  static String _musicForLevel(int levelIndex) {
+    switch (levelIndex) {
+      case 0:
+        return 'stage.mp3';
+      case 1:
+        return 'stage2.mp3';
+      case 2:
+        return 'stage3.mp3';
+      case 3:
+        return 'stage4.mp3';
+      case 4:
+        return 'stage5.mp3';
+      case 5:
+        return 'stage6.mp3';
+      case 6:
+        return 'stage7.mp3';
+      case 7:
+        return 'stage8.mp3';
+      case 8:
+        return 'stage9.mp3';
+      case 9:
+        return 'stage10.mp3';
+      default:
+        return 'stage.mp3';
+    }
+  }
+
+  // =====================================================
+  // STOP / TOGGLE
+  // =====================================================
+  static void stopMusic() {
+    _currentMusic = null;
+    FlameAudio.bgm.stop();
+  }
+
+  static void toggleMusic() {
+    isMusicEnabled = !isMusicEnabled;
+    if (!isMusicEnabled) {
+      stopMusic();
+    }
+  }
+
+  static void toggleSfx() {
+    isSfxEnabled = !isSfxEnabled;
+  }
+}
+
+
+
+
+
+
+// je mets ça de coté :
+
+
   // static Future<void> playBossMusic() async {
   //   if (!isMusicEnabled) return;
   //   await FlameAudio.bgm.stop();
@@ -56,15 +133,3 @@ class AudioManager {
   //   FlameAudio.play('sfx_hit.mp3', volume: sfxVolume);
   // }
   
-  // Toggle
-  static void toggleMusic() {
-    isMusicEnabled = !isMusicEnabled;
-    if (!isMusicEnabled) {
-      FlameAudio.bgm.stop();
-    }
-  }
-  
-  static void toggleSfx() {
-    isSfxEnabled = !isSfxEnabled;
-  }
-}

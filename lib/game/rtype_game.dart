@@ -4,14 +4,11 @@ import 'package:flame/game.dart';
 import 'package:flame/input.dart';
 import 'package:flutter/material.dart';
 import 'package:rtype/game/audio_manager.dart';
+import 'package:rtype/parallax/parallax_background_component.dart';
 import 'dart:math';
 
 import 'components/player.dart';
 import 'components/enemy.dart';
-import 'components/bullet.dart';
-import 'components/enemy_bullet.dart';
-import 'components/parallax_background.dart';
-import 'components/explosion.dart';
 import 'components/boss.dart';
 import 'components/power_up.dart';
 import 'level_manager.dart';
@@ -27,9 +24,10 @@ class RTypeGame extends FlameGame
 
   // ===== GAME STATE =====
   int score = 0;
-  int lives = 3;
+  int lives = 5;
   bool isGameOver = false;
   bool isVictory = false;
+  bool isFinalVictory = false;
 
   // ===== LEVEL =====
   int currentLevelIndex;
@@ -70,7 +68,9 @@ class RTypeGame extends FlameGame
   @override
   Future<void> onLoad() async {
     await super.onLoad();
-    AudioManager.playGameMusic();
+    pauseEngine();
+    overlays.add('Cutscene');
+    AudioManager.playStageMusic(currentLevelIndex);
 
     // Background selon le niveau
     add(ParallaxBackgroundComponent(levelType: levelConfig.type));
@@ -171,8 +171,7 @@ class RTypeGame extends FlameGame
     playerNameText!.position = Vector2(canvasSize.x / 2, 30);
 
     waveText!.position = Vector2(canvasSize.x - 170, 10);
-    pauseHintText!.position =
-        Vector2(canvasSize.x - 100, canvasSize.y - 30);
+    pauseHintText!.position = Vector2(canvasSize.x - 100, canvasSize.y - 30);
   }
 
   // ======================================================
@@ -181,6 +180,7 @@ class RTypeGame extends FlameGame
   @override
   void update(double dt) {
     super.update(dt);
+    if (overlays.isActive('Cutscene')) return;
     if (isGameOver || isVictory) return;
 
     if (!waveInProgress && !bossSpawned) {
@@ -198,8 +198,7 @@ class RTypeGame extends FlameGame
     if (waveInProgress && enemiesDefeated >= enemiesInWave) {
       waveInProgress = false;
       currentWave++;
-      waveText?.text =
-          'Vague: ${currentWave + 1}/${levelConfig.totalWaves}';
+      waveText?.text = 'Vague: ${currentWave + 1}/${levelConfig.totalWaves}';
     }
 
     if (bossDefeated && !isVictory) {
@@ -215,8 +214,12 @@ class RTypeGame extends FlameGame
   // ======================================================
   void startWave() {
     waveInProgress = true;
-    enemiesInWave = 5 + currentWave * 2;
+    enemiesInWave = 6 + currentWave * 3;
     enemiesDefeated = 0;
+
+    if (currentWave == levelConfig.totalWaves - 1) {
+      // grosse vague avant boss
+    }
 
     for (int i = 0; i < enemiesInWave; i++) {
       Future.delayed(Duration(milliseconds: i * 500), () {
@@ -234,30 +237,28 @@ class RTypeGame extends FlameGame
   void spawnEnemy() {
     final yPos = 50 + random.nextDouble() * (size.y - 100);
 
-    add(Enemy(
-      type: random.nextInt(3),
-      position: Vector2(size.x + 50, yPos),
-      speedMultiplier: levelConfig.enemySpeedMultiplier,
-      fireRateMultiplier: levelConfig.enemyFireRateMultiplier,
-      levelColors: [
-        levelConfig.primaryColor,
-        levelConfig.secondaryColor,
-      ],
-    ));
+    add(
+      Enemy(
+        type: random.nextInt(3),
+        position: Vector2(size.x + 50, yPos),
+        speedMultiplier: levelConfig.enemySpeedMultiplier,
+        fireRateMultiplier: levelConfig.enemyFireRateMultiplier,
+        levelColors: [levelConfig.primaryColor, levelConfig.secondaryColor],
+      ),
+    );
   }
 
   void spawnBoss() {
     bossSpawned = true;
     waveText?.text = 'BOSS!';
 
-    add(Boss(
-      position: Vector2(size.x + 100, size.y / 2),
-      health: levelConfig.bossHealth,
-      levelColors: [
-        levelConfig.primaryColor,
-        levelConfig.secondaryColor,
-      ],
-    ));
+    add(
+      Boss(
+        position: Vector2(size.x + 100, size.y / 2),
+        health: levelConfig.bossHealth,
+        levelColors: [levelConfig.primaryColor, levelConfig.secondaryColor],
+      ),
+    );
   }
 
   void spawnPowerUp() {
@@ -288,13 +289,19 @@ class RTypeGame extends FlameGame
   }
 
   bool hasNextLevel() {
-  return currentLevelIndex + 1 < LevelManager.totalLevels;
-}
+    return currentLevelIndex + 1 < LevelManager.totalLevels;
+  }
 
   void victory() {
     isVictory = true;
-    overlays.add('Victory');
-    onLevelComplete?.call(currentLevelIndex + 1);
+
+    if (!hasNextLevel()) {
+      isFinalVictory = true;
+      overlays.add('FinalVictory');
+      overlays.add('Credits');
+    } else {
+      overlays.add('Victory');
+    }
   }
 
   // ======================================================

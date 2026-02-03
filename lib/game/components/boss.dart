@@ -67,13 +67,6 @@ class Boss extends SpriteComponent
       srcSize: Vector2(cellW, cellH),
     );
 
-    // (Optionnel) petite teinte niveau
-    paint = Paint()
-      ..colorFilter = ColorFilter.mode(
-        levelColors.first.withOpacity(0.18),
-        BlendMode.modulate,
-      );
-
     // --- Hitbox centrée et fiable ---
     add(
       RectangleHitbox.relative(

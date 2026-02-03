@@ -16,8 +16,8 @@ class Player extends SpriteComponent
 
   // --- Spritesheet settings (à ajuster si besoin) ---
   static const String spriteSheetFile = 'vaisseaux.png';
-  static const int sheetColumns = 4; // <-- si ce n’est pas 4 colonnes, change ici
-  static const int sheetRows = 2;     // <-- si ce n’est pas 2 lignes, change ici
+  static const int sheetColumns = 3; // <-- si ce n’est pas 4 colonnes, change ici
+  static const int sheetRows = 4;     // <-- si ce n’est pas 2 lignes, change ici
   static const int shipIndex = 0;     // 0 = vaisseau en haut à gauche
 
   double fireRate = 0.15;

@@ -13,6 +13,10 @@ class Enemy extends SpriteComponent
     with HasGameReference<RTypeGame>, CollisionCallbacks {
   final int type;
 
+  double circleRadius = 0;
+  double circleSpeed = 0;
+  double baseY = 0;
+
   // ===== NIVEAU / DIFFICULTÉ =====
   final double speedMultiplier;
   final double fireRateMultiplier;
@@ -35,19 +39,21 @@ class Enemy extends SpriteComponent
     required Vector2 position,
     this.speedMultiplier = 1.0,
     this.fireRateMultiplier = 1.0,
-    this.levelColors = const [
-      Color(0xFF00FFFF),
-      Color(0xFF0080FF),
-    ],
-  }) : super(
-          position: position,
-          size: Vector2(50, 40),
-          anchor: Anchor.center,
-        );
+    this.levelColors = const [Color(0xFF00FFFF), Color(0xFF0080FF)],
+  }) : super(position: position, size: Vector2(50, 40), anchor: Anchor.center);
 
   @override
   Future<void> onLoad() async {
     await super.onLoad();
+
+    if (type == 1) {
+      circleRadius =
+          40 +
+          random.nextDouble() *
+              30; // taille du cercle que j'ajuste selon l'ecran
+      circleSpeed = 3 + random.nextDouble() * 2; // vitesse de rotation
+      baseY = position.y; // centre du cercle
+    }
 
     // =====================================================
     // STATS PAR TYPE
@@ -102,13 +108,7 @@ class Enemy extends SpriteComponent
       srcSize: Vector2(cellW, cellH),
     );
 
-    // 🎨 LÉGÈRE TEINTE (FAIBLE pour garder visibilité)
-    // paint = Paint()
-    //   ..colorFilter = ColorFilter.mode(
-    //     levelColors.first.withOpacity(0.12),
-    //     BlendMode.modulate,
-    //   );
-
+    
     // =====================================================
     // MOUVEMENT
     // =====================================================
@@ -139,15 +139,17 @@ class Enemy extends SpriteComponent
         position.y += sin(movementPhase) * 50 * dt;
         break;
       case 1:
-        position.y += sin(movementPhase * 2) * 80 * dt;
+        movementPhase += circleSpeed * dt;
+
+        position.y = baseY + sin(movementPhase) * circleRadius;
+        position.x += cos(movementPhase) * 20 * dt;
         break;
       case 2:
         position.y += sin(movementPhase * 0.5) * 30 * dt;
         break;
     }
 
-    position.y =
-        position.y.clamp(size.y / 2, game.size.y - size.y / 2);
+    position.y = position.y.clamp(size.y / 2, game.size.y - size.y / 2);
 
     fireTimer += dt;
     if (fireTimer >= fireRate && position.x < game.size.x - 50) {
@@ -156,15 +158,14 @@ class Enemy extends SpriteComponent
     }
 
     if (position.x < -size.x) {
+      game.onEnemyDestroyed();
       removeFromParent();
     }
   }
 
   void fire() {
     game.add(
-      EnemyBullet(
-        position: Vector2(position.x - size.x / 2, position.y),
-      ),
+      EnemyBullet(position: Vector2(position.x - size.x / 2, position.y)),
     );
   }
 
@@ -183,10 +184,7 @@ class Enemy extends SpriteComponent
   }
 
   @override
-  void onCollision(
-    Set<Vector2> intersectionPoints,
-    PositionComponent other,
-  ) {
+  void onCollision(Set<Vector2> intersectionPoints, PositionComponent other) {
     super.onCollision(intersectionPoints, other);
 
     if (other is Bullet) {
